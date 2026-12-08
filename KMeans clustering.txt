@@ -1,0 +1,144 @@
+
+import tkinter as tk
+from tkinter import messagebox
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+data = {
+    "AnnualIncome": [
+        15, 18, 20, 22, 25,
+        50, 55, 60, 65, 70,
+        85, 90, 95, 100, 105
+    ],
+
+    "SpendingScore": [
+        20, 25, 30, 35, 40,
+        50, 55, 60, 65, 70,
+        80, 85, 90, 95, 100
+    ]
+}
+
+df = pd.DataFrame(data)
+
+result_df = None
+
+root = tk.Tk()
+root.title("K-Means Customer Clustering")
+root.geometry("650x550")
+root.config(bg="white")
+
+def show_dataset():
+    text.delete("1.0", tk.END)
+    text.insert(tk.END, df.to_string(index=False))
+
+def run_kmeans():
+    global result_df
+
+    X = df[["AnnualIncome", "SpendingScore"]]
+
+    model = KMeans(
+        n_clusters=3,
+        random_state=42,
+        n_init=10
+    )
+
+    result_df = df.copy()
+    result_df["Cluster"] = model.fit_predict(X)
+
+    text.delete("1.0", tk.END)
+    text.insert(tk.END, "K-Means Clustering Result\n\n")
+    text.insert(tk.END, result_df.to_string(index=False))
+
+    messagebox.showinfo(
+        "Success",
+        "K-Means Clustering Completed!"
+    )
+
+def show_graph():
+    if result_df is None:
+        messagebox.showwarning(
+            "Warning",
+            "Please run K-Means first!"
+        )
+        return
+
+    plt.close("all")
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    scatter = ax.scatter(
+        result_df["AnnualIncome"],
+        result_df["SpendingScore"],
+        c=result_df["Cluster"],
+        cmap="viridis",
+        s=150,
+        edgecolors="black"
+    )
+
+    ax.set_xlabel("Annual Income")
+    ax.set_ylabel("Spending Score")
+    ax.set_title("K-Means Customer Clustering")
+
+    fig.colorbar(scatter, ax=ax, label="Cluster")
+
+    fig.tight_layout()
+    plt.show()
+
+def exit_app():
+    plt.close("all")
+    root.destroy()
+
+title = tk.Label(
+    root,
+    text="K-Means Customer Clustering",
+    font=("Arial", 20, "bold"),
+    bg="white"
+)
+title.pack(pady=15)
+
+btn1 = tk.Button(
+    root,
+    text="Show Dataset",
+    font=("Arial", 12),
+    width=25,
+    command=show_dataset
+)
+btn1.pack(pady=7)
+
+btn2 = tk.Button(
+    root,
+    text="Run K-Means",
+    font=("Arial", 12),
+    width=25,
+    command=run_kmeans
+)
+btn2.pack(pady=7)
+
+btn3 = tk.Button(
+    root,
+    text="Show Cluster Graph",
+    font=("Arial", 12),
+    width=25,
+    command=show_graph
+)
+btn3.pack(pady=7)
+
+btn4 = tk.Button(
+    root,
+    text="Exit",
+    font=("Arial", 12),
+    width=25,
+    command=exit_app
+)
+btn4.pack(pady=7)
+
+text = tk.Text(
+    root,
+    height=14,
+    width=75,
+    font=("Courier New", 10)
+)
+text.pack(pady=15)
+
+root.mainloop()
